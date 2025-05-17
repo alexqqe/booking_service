@@ -11,6 +11,8 @@ import com.example.booking.model.Entity.MyValidateTokenResponse;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.StatusRuntimeException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 
@@ -31,47 +33,55 @@ public class AuthenticationService {
         this.stub = AuthServiceGrpc.newBlockingStub(channel);
     }
 
-    public long Register(String login, String password) {
+    public ResponseEntity<Long> Register(String login, String password) {
         try {
             RegisterRequest req = RegisterRequest.newBuilder().setUsername(login).setPassword(password).build();
-            return stub.register(req).getId();
+            return new ResponseEntity<>(stub.register(req).getId(), HttpStatus.CREATED);
         } catch (StatusRuntimeException e) {
             handleGrpcError("Register:", e);
-            throw e;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    public String Login(String login, String password) {
+    public ResponseEntity<String> Login(String login, String password) {
         try {
             LoginRequest req = LoginRequest.newBuilder().setUsername(login).setPassword(password).build();
-            return stub.login(req).getToken();
+            return new ResponseEntity<>(stub.login(req).getToken(), HttpStatus.CREATED);
         } catch (StatusRuntimeException e) {
             handleGrpcError("Login:", e);
-            throw e;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    public MyValidateTokenResponse ValidateToken(String token) {
+    public ResponseEntity<MyValidateTokenResponse> ValidateToken(String token) {
         try {
             ValidateTokenRequest req = ValidateTokenRequest.newBuilder().setToken(token).build();
             ValidateTokenResponse res = stub.validateToken(req);
-            return new MyValidateTokenResponse(res.getRole(), res.getUsername(), res.getId(), res.getValid());
+            return new ResponseEntity<>(new MyValidateTokenResponse(
+                    res.getRole(),
+                    res.getUsername(),
+                    res.getId(),
+                    res.getValid()),
+                    HttpStatus.CREATED);
         } catch (StatusRuntimeException e) {
             handleGrpcError("ValidateToken", e);
-            return new MyValidateTokenResponse("", "", -18, false);
+            if (e.getMessage().equals("invalid token")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    public Boolean AddAdmin(String token, long id) {
+    public ResponseEntity<Boolean> AddAdmin(String token, long id) {
         try {
             AddAdminRequest req = AddAdminRequest.newBuilder()
                     .setToken(token)
                     .setId(id)
                     .build();
-            return stub.addAdmin(req).getSuccess();
+            return new ResponseEntity<>(stub.addAdmin(req).getSuccess(), HttpStatus.CREATED);
         } catch (StatusRuntimeException e) {
             handleGrpcError("PromoteToAdmin", e);
-            return false;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
