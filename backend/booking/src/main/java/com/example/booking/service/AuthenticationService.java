@@ -1,83 +1,87 @@
 package com.example.booking.service;
 
-import com.example.booking.model.Entity.Token;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
+import com.example.booking.AuthServiceGrpc;
+import com.example.booking.LoginRequest;
+import com.example.booking.AddAdminRequest;
+import com.example.booking.RegisterRequest;
+import com.example.booking.ValidateTokenRequest;
+import com.example.booking.ValidateTokenResponse;
 
-@Service
+import com.example.booking.model.Entity.MyValidateTokenResponse;
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import io.grpc.StatusRuntimeException;
+import org.springframework.stereotype.Component;
+
+
+@Component
 public class AuthenticationService {
-    private final JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    public AuthenticationService(JdbcTemplate jdbcTemplate){
-        this.jdbcTemplate = jdbcTemplate;
+    private final ManagedChannel channel;
+    private final AuthServiceGrpc.AuthServiceBlockingStub stub;
+
+    public AuthenticationService() {
+        String host = System.getenv().getOrDefault("AUTH-HOST", "auth_host");
+        int port = Integer.parseInt(System.getenv().getOrDefault("AUTH-PORT", "50051"));
+
+        this.channel = ManagedChannelBuilder.forAddress(host, port)
+                .usePlaintext()
+                .build();
+
+        this.stub = AuthServiceGrpc.newBlockingStub(channel);
     }
 
-    public Token signIn(userDto) {
-        
+    public long Register(String login, String password) {
+        try {
+            RegisterRequest req = RegisterRequest.newBuilder().setUsername(login).setPassword(password).build();
+            return stub.register(req).getId();
+        } catch (StatusRuntimeException e) {
+            handleGrpcError("Register:", e);
+            throw e;
+        }
     }
-//    public Users getUserById(int id) {
-//        String sql = "SELECT id, name, email, address, phone FROM users WHERE id = ?";
-//        try {
-//            return jdbcTemplate.queryForObject(
-//                    sql,
-//                    new Object[]{id},
-//                    (rs, rowNum) -> {
-//                        Users user = new Users();
-//                        user.setId(rs.getInt("id"));
-//                        user.setName(rs.getString("name"));
-//                        user.setEmail(rs.getString("email"));
-//                        user.setPhone(rs.getString("phone"));
-//                        user.setAddress(rs.getString("address"));
-//
-//                        return user;
-//                    });} catch(EmptyResultDataAccessException e){
-//            return null; // или можно бросить исключение, если пользователь не найден
-//        }
-//    }
-//
-//    public Users getUserByEmail(String email) {
-//        String sql = "SELECT id, name, email, address, phone FROM users WHERE email = ?";
-//        try {
-//            return jdbcTemplate.queryForObject(
-//                    sql,
-//                    new Object[]{email},
-//                    (rs, rowNum) -> {
-//                        Users user = new Users();
-//                        user.setId(rs.getInt("id"));
-//                        user.setName(rs.getString("name"));
-//                        user.setEmail(rs.getString("email"));
-//                        user.setPhone(rs.getString("phone"));
-//                        user.setAddress(rs.getString("address"));
-//
-//                        return user;
-//                    });} catch(EmptyResultDataAccessException e){
-//            return null; // или можно бросить исключение, если пользователь не найден
-//        }
-//    }
-//
-//    public Users updateUserById(Users users){
-//        String sql = "UPDATE users SET name = ?, email = ?, address = ?, phone = ? WHERE id = ?";
-//        jdbcTemplate.update(sql, users.getName(), users.getEmail(),
-//                users.getAddress(), users.getPhone(),users.getId());
-//        return this.getUserById(users.getId());
-//    }
-//
-//    public Users deleteUserById(int id){
-//        Users user = this.getUserById(id);
-//        String sql = "DELETE FROM users WHERE id = ?";
-//        this.jdbcTemplate.update(sql, id);
-//        return user;
-//    }
-//
-//    public Users createUser(Users user){
-//        String sql = "INSERT INTO users (name, email, address, phone) VALUES (?, ?, ?, ?)";
-//        this.jdbcTemplate.update(sql, user.getName(), user.getEmail(), user.getAddress(), user.getPhone());
-//        return this.getUserByEmail(user.getEmail());
-//    }
 
+    public String Login(String login, String password) {
+        try {
+            LoginRequest req = LoginRequest.newBuilder().setUsername(login).setPassword(password).build();
+            return stub.login(req).getToken();
+        } catch (StatusRuntimeException e) {
+            handleGrpcError("Login:", e);
+            throw e;
+        }
+    }
 
+    public MyValidateTokenResponse ValidateToken(String token) {
+        try {
+            ValidateTokenRequest req = ValidateTokenRequest.newBuilder().setToken(token).build();
+            ValidateTokenResponse res = stub.validateToken(req);
+            return new MyValidateTokenResponse(res.getRole(), res.getUsername(), res.getId(), res.getValid());
+        } catch (StatusRuntimeException e) {
+            handleGrpcError("ValidateToken", e);
+            return new MyValidateTokenResponse("", "", -18, false);
+        }
+    }
+
+    public Boolean AddAdmin(String token, long id) {
+        try {
+            AddAdminRequest req = AddAdminRequest.newBuilder()
+                    .setToken(token)
+                    .setId(id)
+                    .build();
+            return stub.addAdmin(req).getSuccess();
+        } catch (StatusRuntimeException e) {
+            handleGrpcError("PromoteToAdmin", e);
+            return false;
+        }
+    }
+
+    private void handleGrpcError(String method, StatusRuntimeException e) {
+        System.err.println("gRPC error during " + method + ": " +
+                e.getStatus().getCode() + " - " +
+                e.getStatus().getDescription());
+    }
+
+    public void Close() {
+        channel.shutdown();
+    }
 }
-

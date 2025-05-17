@@ -2,6 +2,7 @@ plugins {
 	java
 	id("org.springframework.boot") version "3.4.5"
 	id("io.spring.dependency-management") version "1.1.7"
+	id("com.google.protobuf") version "0.9.4"
 }
 
 group = "com.example"
@@ -37,7 +38,39 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	implementation("jakarta.validation:jakarta.validation-api:3.0.2")
 	implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
+	implementation("com.google.protobuf:protobuf-java:4.28.2")
+	implementation("io.grpc:grpc-netty-shaded:1.51.0")
+	implementation("io.grpc:grpc-protobuf:1.51.0")
+	implementation("io.grpc:grpc-stub:1.51.0")
+	compileOnly("org.apache.tomcat:annotations-api:6.0.53")
+}
 
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:3.23.0"
+	}
+	plugins {
+		create("grpc") {
+			artifact = "io.grpc:protoc-gen-grpc-java:1.51.0"
+		}
+	}
+	generateProtoTasks {
+		ofSourceSet("main").forEach { task ->
+			task.plugins {
+				create("grpc") {
+				}
+			}
+		}
+	}
+}
+
+sourceSets{
+	main{
+		proto{
+			srcDir("src/main/proto")
+//			srcDir("../auth/api")
+		}
+	}
 }
 
 tasks.withType<Test> {
