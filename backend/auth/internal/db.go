@@ -78,3 +78,19 @@ func (repo Repo) updateUserRole(ctx context.Context, id int64, role string) erro
 	}
 	return nil
 }
+
+func (repo Repo) getUserByLogin(ctx context.Context, login string) (*User, error) {
+	query := `SELECT id, username, password_hash, role FROM users WHERE username = $1`
+	row := repo.Pool.QueryRow(ctx, query, login)
+	var user User
+	err := row.Scan(&user.ID, &user.Username, &user.PasswordHash, &user.Role)
+	if err != nil {
+		return nil, err
+	}
+	return &User{
+		ID:           user.ID,
+		Username:     user.Username,
+		PasswordHash: user.PasswordHash,
+		Role:         user.Role,
+	}, nil
+}

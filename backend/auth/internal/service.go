@@ -27,7 +27,6 @@ func (s *AuthService) Register(ctx context.Context, req *pb.RegisterRequest) (*p
 		ID:           0,
 		Username:     req.Username,
 		PasswordHash: req.Password,
-		Role:         "",
 	}
 	err := s.Repo.Register(ctx, user.Username, user.PasswordHash, "user")
 	if err != nil {
@@ -42,7 +41,7 @@ func (s *AuthService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.Logi
 	if req.Username == "" || req.Password == "" {
 		return nil, status.Error(codes.InvalidArgument, "username and password are required")
 	}
-	user, err := s.Repo.getUserByLogin(ctx, req.Username).
+	user, err := s.Repo.getUserByLogin(ctx, req.Username)
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "user not found")
 	}
@@ -65,15 +64,15 @@ func (s *AuthService) ValidateToken(ctx context.Context, req *pb.ValidateTokenRe
 		return &pb.ValidateTokenResponse{Valid: false}, status.Error(codes.Unauthenticated, "invalid token")
 	}
 	return &pb.ValidateTokenResponse{
-		UserId: claims.UserID,
-		Login:  claims.Login,
-		Role:   claims.Role,
-		Valid: true,
+		Id:       claims.UserID,
+		Username: claims.Login,
+		Role:     claims.Role,
+		Valid:    true,
 	}, nil
 }
 
 func (s *AuthService) AddAdmin(ctx context.Context, req *pb.AddAdminRequest) (*pb.AddAdminResponse, error) {
-	claims, err:= s.JWT.ValidateToken(req.Token)
+	claims, err := s.JWT.ValidateToken(req.Token)
 	if err != nil {
 		return &pb.AddAdminResponse{Success: false}, status.Error(codes.Unauthenticated, "invalid token")
 	}
@@ -81,7 +80,7 @@ func (s *AuthService) AddAdmin(ctx context.Context, req *pb.AddAdminRequest) (*p
 		return &pb.AddAdminResponse{Success: false}, status.Error(codes.PermissionDenied, "only admin can add admins")
 	}
 
-	if err:= repo.updateUserRole(ctx, req.Id, "admin"); err != nil {
+	if err := s.Repo.updateUserRole(ctx, req.Id, "admin"); err != nil {
 		return &pb.AddAdminResponse{Success: false}, status.Error(codes.Internal, "failed to add admin")
 	}
 	return &pb.AddAdminResponse{

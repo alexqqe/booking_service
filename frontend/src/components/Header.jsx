@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { logout } from "../contexts/AuthContext";
 import "./Header.css";
 
 export default function Header() {
@@ -28,7 +29,7 @@ export default function Header() {
             Профиль
           </button>
           {isAuthenticated && (
-            <button className="logout-button" onClick={logout}>
+            <button className="logout-button" onClick={handleLogoutClick}>
               Выйти
             </button>
           )}
