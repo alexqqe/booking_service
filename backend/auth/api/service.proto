@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+option go_package = "courseproject.com";
+
+message RegisterRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message RegisterResponse {
+    int64 id = 1;
+}
+
+message LoginRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message LoginResponse {
+    string token = 1;
+}
+
+message ValidateTokenRequest {
+    string token = 1;
+}
+
+message ValidateTokenResponse {
+    string role = 1;
+    string username = 2;
+    int64 id = 3;
+    bool valid = 4;
+}
+
+message AddAdminRequest {
+    string token = 1;
+    int64 id = 2;
+}
+
+message AddAdminResponse {
+    bool success = 1;
+}
+
+
+service AuthService {
+    rpc Register(RegisterRequest) returns (RegisterResponse);
+    rpc Login(LoginRequest) returns (LoginResponse);
+    rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+    rpc AddAdmin(AddAdminRequest) returns (AddAdminResponse);
+}
