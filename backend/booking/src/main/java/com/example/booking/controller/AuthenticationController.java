@@ -3,7 +3,6 @@ package com.example.booking.controller;
 import com.example.booking.model.Dto.UserDto;
 import com.example.booking.model.Entity.MyValidateTokenResponse;
 import com.example.booking.service.AuthenticationService;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,13 +48,10 @@ public class AuthenticationController {
     }
 
     @PostMapping("/admin/{id}")
-    public ResponseEntity<Boolean> addNewAdmin(
-            @PathVariable long id,
-            @RequestHeader("Authorization") String header
-            ){
+    public ResponseEntity<Boolean> addNewAdmin(@PathVariable long id, @RequestHeader("Authorization") String header) {
         MyValidateTokenResponse claims = extractToken(header);
         if (claims == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         if (!claims.getRole().equals("admin")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

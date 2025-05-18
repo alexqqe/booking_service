@@ -31,6 +31,14 @@ public class AuthenticationService {
         this.stub = AuthServiceGrpc.newBlockingStub(channel);
     }
 
+    public MyValidateTokenResponse extractToken(String authorizationHeader) {
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            String token = authorizationHeader.substring(7);
+            return ValidateToken(token).getBody();
+        }
+        return null;
+    }
+
     public ResponseEntity<Long> Register(String login, String password) {
         try {
             RegisterRequest req = RegisterRequest.newBuilder()

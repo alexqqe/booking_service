@@ -4,6 +4,7 @@ import com.example.booking.model.Entity.CoworkPlace;
 import com.example.booking.model.Entity.Reservation;
 import com.example.booking.repository.CoworkPlacesRepository;
 import com.example.booking.repository.ReservationsRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,7 @@ public class BookingService {
         this.reservationsRepository = reservationsRepository;
         this.coworkPlacesRepository = coworkPlacesRepository;
     }
-
+    @Transactional
     public Long reservePlace(Long userID, Timestamp start, Timestamp end) {
         List<CoworkPlace> targetPlaces = coworkPlacesRepository.findAvailablePlaces(start, end);
         if (targetPlaces.isEmpty()) {
@@ -33,25 +34,13 @@ public class BookingService {
         return saved.getId();
     }
 
-    public void initialisePlaces() {
-        for (int i = 0; i < 10; i++) {
-            CoworkPlace place = new CoworkPlace();
-            coworkPlacesRepository.save(place);
-        }
-    }
-
-
     public void deleteReservation(Long reservationId) {
         reservationsRepository.deleteById(reservationId);
     }
 
     public Reservation findById(Long id) {
         Optional<Reservation> reservation = reservationsRepository.findById(id);
-        if (reservation.isPresent()) {
-            return reservation.get();
-        } else {
-            return null;
-        }
+        return reservation.orElse(null);
     }
 
     public ResponseEntity<List<Reservation>> getAllByUserId(Long userId) {

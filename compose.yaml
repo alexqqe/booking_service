@@ -1,4 +1,15 @@
 services:
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    restart: always
+    ports:
+      - "80:5173"
+    depends_on:
+      - auth
+      - booking
+
   auth:
     build:
       context: ./backend/auth
@@ -36,13 +47,4 @@ services:
     restart: always
     environment:
       POSTGRES_DB: auth_db
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: secret
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-
-
-volumes:
-  postgres-data:
+      POSTGRES_USER: user_

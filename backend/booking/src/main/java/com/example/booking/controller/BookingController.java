@@ -8,15 +8,11 @@ import com.example.booking.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.temporal.Temporal;
 import java.util.List;
 import java.util.Objects;
 
@@ -27,19 +23,12 @@ public class BookingController {
     private final AuthenticationService authenticationService;
     private final BookingService bookingService;
 
-    public MyValidateTokenResponse extractToken(String authorizationHeader) {
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            String token = authorizationHeader.substring(7);
-            return authenticationService.ValidateToken(token).getBody();
-        }
-        return null;
-    }
 
     @GetMapping
     public ResponseEntity<List<Reservation>> getAllUsersReservations(
             @RequestHeader("Authorization") String header
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -62,7 +51,7 @@ public class BookingController {
     public ResponseEntity<Long> createReservation(
             @RequestHeader("Authorization") String header,
             @RequestBody ReservationRequest request) {
-            MyValidateTokenResponse claims = extractToken(header);
+            MyValidateTokenResponse claims = authenticationService.extractToken(header);
             if (claims == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
@@ -101,7 +90,7 @@ public class BookingController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReservation(@RequestHeader("Authorization") String header, @PathVariable Long id)
     {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
