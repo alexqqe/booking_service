@@ -7,6 +7,7 @@ import com.example.booking.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,19 +19,11 @@ public class CoworkPlacesController {
     private final CoworkPlacesRepository coworkPlacesRepository;
     private final AuthenticationService authenticationService;
 
-    public MyValidateTokenResponse extractToken(String authorizationHeader) {
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            String token = authorizationHeader.substring(7);
-            return authenticationService.ValidateToken(token).getBody();
-        }
-        return null;
-    }
-
     @GetMapping
     public  ResponseEntity<List<CoworkPlace>> getAllPlaces(
             @RequestHeader("Authorization") String header
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -41,11 +34,12 @@ public class CoworkPlacesController {
         return new ResponseEntity<>(coworkPlacesRepository.findAll(), HttpStatus.OK);
     }
 
+    @Transactional
     @PostMapping
     public ResponseEntity<Long> createPlace(
             @RequestHeader("Authorization") String header
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -61,7 +55,7 @@ public class CoworkPlacesController {
             @RequestHeader("Authorization") String header,
             @PathVariable Long id
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

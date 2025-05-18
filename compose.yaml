@@ -5,7 +5,7 @@ services:
     container_name: frontend
     restart: always
     ports:
-      - "80:5173"
+      - "5173:80"
     depends_on:
       - auth
       - booking
@@ -47,4 +47,5 @@ services:
     restart: always
     environment:
       POSTGRES_DB: auth_db
-      POSTGRES_USER: user_
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret

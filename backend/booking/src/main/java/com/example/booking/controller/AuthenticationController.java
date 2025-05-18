@@ -3,6 +3,7 @@ package com.example.booking.controller;
 import com.example.booking.model.Dto.UserDto;
 import com.example.booking.model.Entity.MyValidateTokenResponse;
 import com.example.booking.service.AuthenticationService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth")
 @CrossOrigin(origins = "http://localhost:5173")
+@RequiredArgsConstructor
 public class AuthenticationController {
     public MyValidateTokenResponse extractToken(String authorizationHeader) {
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
@@ -23,10 +25,6 @@ public class AuthenticationController {
     }
 
     private final AuthenticationService authenticationService;
-
-    public AuthenticationController(AuthenticationService authenticationService) {
-        this.authenticationService = authenticationService;
-    }
 
     @PostMapping("/register")
     public ResponseEntity<Long> registration(@Valid @RequestBody UserDto user) {

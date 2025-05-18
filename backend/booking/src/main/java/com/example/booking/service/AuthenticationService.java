@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +40,7 @@ public class AuthenticationService {
         return null;
     }
 
+    @Transactional
     public ResponseEntity<Long> Register(String login, String password) {
         try {
             RegisterRequest req = RegisterRequest.newBuilder()
@@ -117,6 +119,7 @@ public class AuthenticationService {
         }
     }
 
+    @Transactional
     public ResponseEntity<Boolean> AddAdmin(String token, long id) {
         try {
             AddAdminRequest req = AddAdminRequest.newBuilder()

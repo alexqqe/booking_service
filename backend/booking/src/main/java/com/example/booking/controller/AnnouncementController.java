@@ -19,19 +19,11 @@ public class AnnouncementController {
     private final AnnouncementService announcementService;
     private final AuthenticationService authenticationService;
 
-    public MyValidateTokenResponse extractToken(String authorizationHeader) {
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            String token = authorizationHeader.substring(7);
-            return authenticationService.ValidateToken(token).getBody();
-        }
-        return null;
-    }
-
     @GetMapping
     public ResponseEntity<List<Announcement>> getAllAnnouncements(
             @RequestHeader("Authorization") String header
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -44,7 +36,7 @@ public class AnnouncementController {
             @RequestHeader("Authorization") String header,
             @RequestBody String message
     ) {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -52,7 +44,6 @@ public class AnnouncementController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         return new ResponseEntity<>(announcementService.createAnnouncement(message), HttpStatus.CREATED);
-
     }
 
     @DeleteMapping("/{id}")
@@ -61,7 +52,7 @@ public class AnnouncementController {
             @RequestHeader("Authorization") String header
             )
     {
-        MyValidateTokenResponse claims = extractToken(header);
+        MyValidateTokenResponse claims = authenticationService.extractToken(header);
         if (claims == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

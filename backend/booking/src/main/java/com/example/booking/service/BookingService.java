@@ -4,10 +4,11 @@ import com.example.booking.model.Entity.CoworkPlace;
 import com.example.booking.model.Entity.Reservation;
 import com.example.booking.repository.CoworkPlacesRepository;
 import com.example.booking.repository.ReservationsRepository;
-import jakarta.transaction.Transactional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.List;
