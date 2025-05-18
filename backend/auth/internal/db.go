@@ -2,8 +2,10 @@ package internal
 
 import (
 	"context"
+	"log"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type Repo struct {
@@ -41,6 +43,22 @@ func CreatePool(url string) (*Repo, error) {
 	return &Repo{Pool: pool}, nil
 }
 
+func (repo Repo) initAdmin(username, password string) error {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	querty := `
+	INSERT INTO users (username, password_hash, role)
+	VALUES ($1, $2, $3)
+	`
+	_, err = repo.Pool.Exec(context.Background(), querty, username, hashedPassword, "admin")
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 func (repo Repo) closePool() {
 	repo.Pool.Close()
 }
@@ -51,9 +69,9 @@ func (repo Repo) Register(ctx context.Context, username, passwordHash, role stri
 	if err != nil {
 		return err
 	}
+	log.Printf("User %s registered successfully", username)
 	return nil
 }
-
 func (repo Repo) GetUserById(ctx context.Context, id int64) (*User, error) {
 	query := `SELECT id, username, password_hash, role FROM users WHERE id = $1`
 	row := repo.Pool.QueryRow(ctx, query, id)

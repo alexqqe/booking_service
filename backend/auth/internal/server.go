@@ -34,17 +34,17 @@ func NewServer() (*Server, error) {
 	if err != nil {
 		panic(err)
 	}
+
+	if err := repo.initAdmin(os.Getenv("ADMIN_LOGIN"), os.Getenv("ADMIN_PASSWORD")); err != nil {
+		return nil, fmt.Errorf("failed to create admin: %w", err)
+	}
+
 	return &Server{
 		Repo:       repo,
 		grpcServer: grpcServer,
 		listener:   listener,
 	}, nil
 }
-
-// func (s *Server) Start() error {
-// 	fmt.Println("Starting server on port", os.Getenv("AUTH_PORT"))
-// 	return s.grpcServer.Serve(s.listener)
-// }
 
 func (s *Server) Start() error {
 	serverErr := make(chan error, 1)

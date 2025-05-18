@@ -1,11 +1,11 @@
 package com.example.booking.service;
 
-import com.example.booking.model.Dto.ReservationDto;
 import com.example.booking.model.Entity.CoworkPlace;
 import com.example.booking.model.Entity.Reservation;
-import com.example.booking.model.Entity.ReservedPlace;
 import com.example.booking.repository.CoworkPlacesRepository;
 import com.example.booking.repository.ReservationsRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
@@ -25,13 +25,21 @@ public class BookingService {
     public Long reservePlace(Long userID, Timestamp start, Timestamp end) {
         List<CoworkPlace> targetPlaces = coworkPlacesRepository.findAvailablePlaces(start, end);
         if (targetPlaces.isEmpty()) {
-            return (long) -1; // обработать значение на фронте как отсутствие мест
+            return -1L;
         }
-        CoworkPlace first = targetPlaces.getFirst();
+        CoworkPlace first = targetPlaces.get(0);
         Reservation res = new Reservation(null, start, end, userID, first);
-        reservationsRepository.save(res);
-        return reservationsRepository.save(res).getId();
+        Reservation saved = reservationsRepository.save(res);
+        return saved.getId();
     }
+
+    public void initialisePlaces() {
+        for (int i = 0; i < 10; i++) {
+            CoworkPlace place = new CoworkPlace();
+            coworkPlacesRepository.save(place);
+        }
+    }
+
 
     public void deleteReservation(Long reservationId) {
         reservationsRepository.deleteById(reservationId);
@@ -44,5 +52,13 @@ public class BookingService {
         } else {
             return null;
         }
+    }
+
+    public ResponseEntity<List<Reservation>> getAllByUserId(Long userId) {
+        return new ResponseEntity<>(reservationsRepository.findByUserId(userId), HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<Reservation>> getAll() {
+        return new ResponseEntity<>(reservationsRepository.findAll(), HttpStatus.OK);
     }
 }

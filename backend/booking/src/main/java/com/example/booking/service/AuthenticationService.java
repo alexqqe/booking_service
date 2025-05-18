@@ -1,20 +1,18 @@
 package com.example.booking.service;
 
-import com.example.booking.AuthServiceGrpc;
-import com.example.booking.LoginRequest;
-import com.example.booking.AddAdminRequest;
-import com.example.booking.RegisterRequest;
-import com.example.booking.ValidateTokenRequest;
-import com.example.booking.ValidateTokenResponse;
-
+import com.example.booking.*;
 import com.example.booking.model.Entity.MyValidateTokenResponse;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
+import java.util.Map;
 
 @Component
 public class AuthenticationService {
@@ -23,7 +21,7 @@ public class AuthenticationService {
     private final AuthServiceGrpc.AuthServiceBlockingStub stub;
 
     public AuthenticationService() {
-        String host = System.getenv().getOrDefault("AUTH-HOST", "auth_host");
+        String host = System.getenv().getOrDefault("AUTH_HOST", "auth-service");
         int port = Integer.parseInt(System.getenv().getOrDefault("AUTH-PORT", "50051"));
 
         this.channel = ManagedChannelBuilder.forAddress(host, port)
@@ -35,21 +33,54 @@ public class AuthenticationService {
 
     public ResponseEntity<Long> Register(String login, String password) {
         try {
-            RegisterRequest req = RegisterRequest.newBuilder().setUsername(login).setPassword(password).build();
-            return new ResponseEntity<>(stub.register(req).getId(), HttpStatus.CREATED);
+            RegisterRequest req = RegisterRequest.newBuilder()
+                    .setUsername(login)
+                    .setPassword(password)
+                    .build();
+
+            long id = stub.register(req).getId();
+            return new ResponseEntity<>(id, HttpStatus.CREATED);
+
         } catch (StatusRuntimeException e) {
-            handleGrpcError("Register:", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            Status.Code code = e.getStatus().getCode();
+            String description = e.getStatus().getDescription();
+            if (code == Status.Code.ALREADY_EXISTS && "username already exists".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+            return handleGrpcException("Register", e);
         }
     }
 
-    public ResponseEntity<String> Login(String login, String password) {
+    public ResponseEntity<Map<String, String>> Login(String login, String password) {
         try {
-            LoginRequest req = LoginRequest.newBuilder().setUsername(login).setPassword(password).build();
-            return new ResponseEntity<>(stub.login(req).getToken(), HttpStatus.CREATED);
+            LoginRequest req = LoginRequest.newBuilder()
+                    .setUsername(login)
+                    .setPassword(password)
+                    .build();
+
+            String token = stub.login(req).getToken();
+            Map<String, String> response = new HashMap<>();
+            response.put("token", token);
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(response);
+
         } catch (StatusRuntimeException e) {
-            handleGrpcError("Login:", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            Status.Code code = e.getStatus().getCode();
+            String description = e.getStatus().getDescription();
+
+            if (code == Status.Code.UNAUTHENTICATED && "invalid password".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+            if (code == Status.Code.NOT_FOUND && "user not found".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            if (code == Status.Code.INVALID_ARGUMENT && "username and password are required".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+
+            return handleGrpcException("Login", e);
         }
     }
 
@@ -57,18 +88,24 @@ public class AuthenticationService {
         try {
             ValidateTokenRequest req = ValidateTokenRequest.newBuilder().setToken(token).build();
             ValidateTokenResponse res = stub.validateToken(req);
-            return new ResponseEntity<>(new MyValidateTokenResponse(
+
+            MyValidateTokenResponse response = new MyValidateTokenResponse(
                     res.getRole(),
                     res.getUsername(),
                     res.getId(),
-                    res.getValid()),
-                    HttpStatus.CREATED);
+                    res.getValid()
+            );
+            return new ResponseEntity<>(response, HttpStatus.OK);
+
         } catch (StatusRuntimeException e) {
-            handleGrpcError("ValidateToken", e);
-            if (e.getMessage().equals("invalid token")) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            Status.Code code = e.getStatus().getCode();
+            String description = e.getStatus().getDescription();
+
+            if (code == Status.Code.UNAUTHENTICATED && "invalid token".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+
+            return handleGrpcException("ValidateToken", e);
         }
     }
 
@@ -78,17 +115,31 @@ public class AuthenticationService {
                     .setToken(token)
                     .setId(id)
                     .build();
-            return new ResponseEntity<>(stub.addAdmin(req).getSuccess(), HttpStatus.CREATED);
+
+            boolean success = stub.addAdmin(req).getSuccess();
+            return new ResponseEntity<>(success, HttpStatus.OK);
+
         } catch (StatusRuntimeException e) {
-            handleGrpcError("PromoteToAdmin", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            Status.Code code = e.getStatus().getCode();
+            String description = e.getStatus().getDescription();
+
+            if (code == Status.Code.PERMISSION_DENIED && "only admin can add admins".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+            if (code == Status.Code.UNAUTHENTICATED && "invalid token".equalsIgnoreCase(description)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            return handleGrpcException("AddAdmin", e);
         }
     }
 
-    private void handleGrpcError(String method, StatusRuntimeException e) {
+    private <T> ResponseEntity<T> handleGrpcException(String method, StatusRuntimeException e) {
         System.err.println("gRPC error during " + method + ": " +
                 e.getStatus().getCode() + " - " +
                 e.getStatus().getDescription());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
 
     public void Close() {

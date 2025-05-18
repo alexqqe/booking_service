@@ -18,6 +18,7 @@ export function AuthProvider({ children }) {
       setLoading(true);
       try {
         const response = await fetch("http://localhost:8080/auth/valid", {
+          method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
           },

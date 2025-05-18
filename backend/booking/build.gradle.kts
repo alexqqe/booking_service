@@ -25,9 +25,7 @@ repositories {
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
@@ -43,6 +41,7 @@ dependencies {
 	implementation("io.grpc:grpc-protobuf:1.51.0")
 	implementation("io.grpc:grpc-stub:1.51.0")
 	compileOnly("org.apache.tomcat:annotations-api:6.0.53")
+	implementation("org.postgresql:postgresql")
 }
 
 protobuf {
@@ -64,14 +63,14 @@ protobuf {
 	}
 }
 
-sourceSets{
-	main{
-		proto{
-			srcDir("src/main/proto")
-//			srcDir("../auth/api")
-		}
-	}
-}
+//sourceSets{
+//	main{
+//		proto{
+//			srcDir("src/main/proto")
+////			srcDir("../auth/api")
+//		}
+//	}
+//}
 
 tasks.withType<Test> {
 	useJUnitPlatform()

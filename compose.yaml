@@ -1,0 +1,48 @@
+services:
+  auth:
+    build:
+      context: ./backend/auth
+    container_name: auth-service
+    ports:
+      - "50051:50051"
+    depends_on:
+      - postgres
+    environment:
+      - DB_PATH=postgres://user:secret@postgres:5432/auth_db
+      - AUTH_PORT=:50051
+      - SECRET_KEY=adfsgdhfjgkhlj
+      - ADMIN_LOGIN=adminnn
+      - ADMIN_PASSWORD=nimdaaa
+
+  booking:
+    build:
+      context: ./backend/booking
+      dockerfile: Dockerfile
+    container_name: booking-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/auth_db
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=secret
+      - AUTH_HOST=auth-service
+      - AUTH_PORT=50051
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+
+volumes:
+  postgres-data:

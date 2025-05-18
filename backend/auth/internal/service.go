@@ -23,18 +23,27 @@ func NewAuthService(repo *Repo, jwt *JWT) *AuthService {
 }
 
 func (s *AuthService) Register(ctx context.Context, req *pb.RegisterRequest) (*pb.RegisterResponse, error) {
-	user := &User{
-		ID:           0,
-		Username:     req.Username,
-		PasswordHash: req.Password,
+	if req.Username == "" || req.Password == "" {
+		return &pb.RegisterResponse{Id: -1}, status.Error(codes.InvalidArgument, "username and password are required")
 	}
-	err := s.Repo.Register(ctx, user.Username, user.PasswordHash, "user")
+
+	existingUser, err := s.Repo.getUserByLogin(ctx, req.Username)
+	if err == nil && existingUser != nil {
+		return nil, status.Error(codes.AlreadyExists, "username already exists")
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return &pb.RegisterResponse{Id: -1}, status.Error(codes.Internal, "failed to hash password")
+	}
+
+	err = s.Repo.Register(ctx, req.Username, string(hashedPassword), "user")
 	if err != nil {
 		return &pb.RegisterResponse{Id: -1}, err
 	}
-	return &pb.RegisterResponse{
-		Id: user.ID,
-	}, nil
+
+	// Можно вернуть ID, если нужно (например, через SELECT id FROM users WHERE username = $1)
+	return &pb.RegisterResponse{Id: 0}, nil
 }
 
 func (s *AuthService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResponse, error) {

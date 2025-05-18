@@ -1,0 +1,18 @@
+--CREATE TABLE IF NOT EXISTS places (
+--    id BIGSERIAL PRIMARY KEY,
+--    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+--);
+--
+--CREATE TABLE IF NOT EXISTS reservations (
+--    id BIGSERIAL PRIMARY KEY,
+--    start TIMESTAMP NOT NULL,
+--    end TIMESTAMP NOT NULL,
+--    user_id BIGINT NOT NULL,
+--    coworkplace_id BIGINT NOT NULL,
+--    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--
+--    CONSTRAINT fk_reservation_place
+--        FOREIGN KEY (coworkplace_id)
+--        REFERENCES places(id) ON DELETE CASCADE
+--);
