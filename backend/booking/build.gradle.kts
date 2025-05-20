@@ -42,6 +42,7 @@ dependencies {
 	implementation("io.grpc:grpc-stub:1.51.0")
 	compileOnly("org.apache.tomcat:annotations-api:6.0.53")
 	implementation("org.postgresql:postgresql")
+	implementation ( "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0") // http://localhost:8080/swagger-ui.html
 }
 
 protobuf {

@@ -1,0 +1,17 @@
+.welcome-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 24px;
+    max-width: 500px;
+    margin: 40px auto;
+    text-align: center;
+  }
+
+.welcome-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #333;
+    margin: 0;
+    line-height: 1.4;
+  }

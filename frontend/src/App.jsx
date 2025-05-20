@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import BookingForm from "./pages/BookingForm";
 import BookingDetails from "./pages/BookingDetails";
 import BookingList from "./pages/BookingList";
+import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import "./App.css";
 import PrivateRoute from "./components/PrivateRoute";
@@ -23,6 +24,7 @@ function App() {
               <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
               <Route path="/bookings/:id" element={<BookingDetails />} />
               <Route path="/bookings" element={<BookingList />} />
+              <Route path="/" element={<Home />} />
             </Routes>
           </main>
         </Router>
