@@ -59,7 +59,7 @@ function BookingList() {
             <div 
               key={booking.id} 
               className="booking-card"
-              onClick={() => navigate(`/bookings/${booking.id}`)}
+              onClick={() => navigate(`/bookings`)}
             >
               <h3>Бронирование #{booking.id}</h3>
               <p>Место: {booking.workplace?.id || 'Не указано'}</p>

@@ -82,7 +82,7 @@ function BookingForm({ spaceId }) {
       }
   
       const bookingId = await response.text();
-      navigate(`/bookings/${bookingId}`);
+      navigate(`/bookings`);
     } catch (err) {
       console.error("Полная ошибка:", err);
       setError(

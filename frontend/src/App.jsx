@@ -10,6 +10,7 @@ import Admin from "./pages/Admin";
 import "./App.css";
 import PrivateRoute from "./components/PrivateRoute";
 import { AuthProvider } from "./contexts/AuthContext";
+import { useState, useEffect, useContext } from 'react';
 
 function App() {
   return (
