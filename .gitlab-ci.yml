@@ -3,10 +3,11 @@ stages:
 
 test-java-app:
   stage: test
-  image: gradle:8.12.1-jdk17
+  image: gradle:8.6.0-jdk21
   tags:
     - students-buildkit-medium
   script:
+    - cd backend/booking
     - gradle test --info
   artifacts:
     paths:
