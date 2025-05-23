@@ -1,7 +1,22 @@
 # Курсовой проект
 
-В этом репозитории вам нужно его реализовать
+Веб-приложение для бронирования мест в коворкинге
 
-## Ссылка на ТЗ:
+Проект написан на Java 21 + Go.
 
-https://git.culab.ru/bsc-development-basics-2nd-semester/dev-basics-2025-longreads/-/tree/main/course-project?ref_type=heads
+Для работы требуется БД PostgreSQL. 
+
+# Запуск приложения
+
+1) Запустить команду для сборки Backend части:
+
+    cd backend/booking
+
+    ./gradlew build
+
+    cd ../..
+2) Запустить докер композ:
+
+   docker-compose build 
+
+   docker-compose up
