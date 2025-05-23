@@ -5,7 +5,7 @@ import "./Profile.css";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user } = useContext(AuthContext); // Получаем данные пользователя из контекста
+  const { user } = useContext(AuthContext); 
 
   return (
     <div className="profile-page">

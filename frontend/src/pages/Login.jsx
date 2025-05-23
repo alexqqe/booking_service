@@ -44,7 +44,6 @@ export default function Login() {
         console.warn("Ответ не в JSON формате:", responseText);
       }
 
-      // Обработка HTTP ошибок
       if (!response.ok) {
         switch (response.status) {
           case 400:
@@ -70,7 +69,6 @@ export default function Login() {
         }
       }
 
-      // Обработка успешного ответа
       if (isRegistering) {
         setIsRegistering(false);
         setMessage({ 

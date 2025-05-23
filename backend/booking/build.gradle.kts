@@ -64,15 +64,6 @@ protobuf {
 	}
 }
 
-//sourceSets{
-//	main{
-//		proto{
-//			srcDir("src/main/proto")
-////			srcDir("../auth/api")
-//		}
-//	}
-//}
-
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
